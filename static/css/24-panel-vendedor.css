@@ -726,3 +726,105 @@ a.pv-stat:hover {
         min-width: 0;
     }
 }
+
+
+/* =========================================================
+   MEJORAS DE INTERFAZ · PANEL DEL VENDEDOR FRITOS TECH
+   ========================================================= */
+.pv { padding-top: 2.6rem; }
+.pv .container { max-width: 1240px; }
+.pv-cabecera { align-items: center; margin-bottom: 2rem; }
+.pv-eyebrow { font-size: .7rem; letter-spacing: .15em; }
+.pv-titulo { letter-spacing: -.035em; }
+.pv-sub { line-height: 1.65; }
+.pv-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.pv-stat {
+    min-height: 104px;
+    padding: 1.25rem;
+    border-radius: 1.1rem;
+    box-shadow: 0 5px 18px rgba(42,24,16,.045);
+}
+.pv-stat__icono { width: 50px; height: 50px; border-radius: 16px; }
+.pv-stat__valor { font-size: clamp(1.35rem, 2vw, 1.75rem); letter-spacing: -.035em; }
+.pv-stat__etiqueta { line-height: 1.4; }
+.pv-resumen { gap: .65rem; margin: .2rem 0 1.5rem; }
+.pv-resumen__item { padding: .55rem .9rem; background: rgba(255,255,255,.72); }
+.pv-panel { border-radius: 1.15rem; box-shadow: 0 7px 24px rgba(42,24,16,.055); }
+.pv-panel__cab { padding: 1.15rem 1.35rem; }
+.pv-panel__titulo { letter-spacing: -.015em; }
+.pv-tabla th { padding: .85rem 1rem; font-size: .7rem; }
+.pv-tabla td { padding: 1rem; }
+.pv-tabla tbody tr { transition: background .16s ease; }
+.pv-estado { padding: .34rem .72rem; font-size: .74rem; }
+.pv-icono { width: 37px; height: 37px; }
+.pv-icono:focus-visible, .pv-enlace:focus-visible, .pv-acceso:focus-visible {
+    outline: 3px solid rgba(249,168,38,.45); outline-offset: 3px;
+}
+.pv-accesos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .9rem;
+    margin: 0 0 2.1rem;
+}
+.pv-acceso {
+    display: flex; align-items: center; gap: .85rem;
+    min-width: 0; padding: 1rem 1.1rem;
+    color: var(--ft-tinta); text-decoration: none;
+    background: var(--pv-card); border: 1px solid var(--pv-borde);
+    border-radius: 1rem; box-shadow: 0 4px 16px rgba(42,24,16,.035);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.pv-acceso:hover {
+    color: var(--ft-tinta); transform: translateY(-2px);
+    border-color: var(--ft-brand); box-shadow: 0 9px 22px rgba(42,24,16,.075);
+}
+.pv-acceso__icono {
+    display: grid; place-items: center; flex: 0 0 42px; height: 42px;
+    color: #8A5200; background: #FFF0CC; border-radius: 13px; font-size: 1.1rem;
+}
+.pv-acceso strong, .pv-acceso small { display: block; }
+.pv-acceso strong { font-size: .9rem; font-weight: 700; }
+.pv-acceso small { margin-top: .15rem; color: var(--ft-suave); font-size: .76rem; line-height: 1.4; }
+.pv-acceso__flecha { margin-left: auto; color: var(--ft-suave); }
+.pv-seccion-titulo {
+    display: flex; align-items: end; justify-content: space-between;
+    gap: 1rem; margin: 0 0 1rem;
+}
+.pv-seccion-titulo .pv-eyebrow { margin-bottom: .2rem; }
+.pv-seccion-titulo h2 { margin: 0; font-size: 1.25rem; font-weight: 750; letter-spacing: -.025em; }
+.pv-actualizado { color: var(--ft-suave); font-size: .78rem; }
+.pv-actualizado i { color: var(--pv-ok); margin-right: .25rem; }
+.pv-top { gap: 1.25rem; }
+.pv-barra { height: 9px; }
+.pv-vacio { min-height: 190px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.pv-vacio p { line-height: 1.55; }
+.pv-buscar input { min-height: 39px; }
+.pv-tabla tr[hidden] { display: none !important; }
+
+@media (max-width: 991.98px) {
+    .pv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pv-accesos { grid-template-columns: 1fr; }
+}
+@media (max-width: 767.98px) {
+    .pv { padding: 1.35rem 0 2.5rem; }
+    .pv-cabecera { align-items: flex-start; }
+    .pv-cabecera > .btn { width: 100%; justify-content: center; }
+    .pv-stats { grid-template-columns: 1fr 1fr; gap: .65rem; }
+    .pv-stat { min-height: 95px; padding: .9rem; gap: .7rem; }
+    .pv-stat__icono { width: 40px; height: 40px; border-radius: 12px; font-size: 1.05rem; }
+    .pv-stat__valor { font-size: 1.25rem; }
+    .pv-stat__etiqueta { font-size: .73rem; }
+    .pv-resumen { display: grid; grid-template-columns: 1fr 1fr; }
+    .pv-resumen__item { justify-content: space-between; font-size: .78rem; }
+    .pv-panel__cab { align-items: flex-start; }
+    .pv-panel__cab .pv-buscar { width: 100%; }
+    .pv-seccion-titulo { align-items: flex-start; }
+    .pv-actualizado { font-size: .7rem; white-space: nowrap; padding-top: .4rem; }
+}
+@media (max-width: 420px) {
+    .pv-stats { grid-template-columns: 1fr; }
+    .pv-stat { min-height: 82px; }
+    .pv-resumen { grid-template-columns: 1fr; }
+}
+body.modo-noche .pv-acceso { background: var(--pv-card); }
+body.modo-noche .pv-resumen__item { background: var(--pv-card); }
