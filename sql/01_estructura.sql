@@ -1,4 +1,3 @@
--- ============================================================
 -- 01_estructura.sql   ·   FRITOS TECH
 -- SOLO ESTRUCTURA: base de datos, tablas y v ista. No trae datos.
 --
@@ -7,7 +6,6 @@
 --   · Si la tabla ya existe, no la toca.
 --   · Si a una tabla vieja le faltan columnas (cantidad_disponible,
 --     oferta_activa, descuento_porcentaje, latitud...), las agrega.
--- ============================================================
 
 CREATE DATABASE IF NOT EXISTS fritos_tech
   CHARACTER SET utf8mb4
@@ -17,9 +15,7 @@ USE fritos_tech;
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 
--- ------------------------------------------------------------
 -- 1. USUARIOS (clientes, vendedores, domiciliarios, administrador)
--- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS usuario (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nombre        VARCHAR(120) NOT NULL,
@@ -47,9 +43,7 @@ CREATE TABLE IF NOT EXISTS historial_acceso (
 ) ENGINE=InnoDB;
 
 
--- ------------------------------------------------------------
 -- 2. CATEGORÍAS Y PRODUCTOS (con inventario y ofertas)
--- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS categoria (
   id     INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nombre VARCHAR(60)  NOT NULL,
@@ -88,9 +82,7 @@ CREATE TABLE IF NOT EXISTS producto (
 ) ENGINE=InnoDB;
 
 
--- ------------------------------------------------------------
 -- 3. PUESTOS (uno por vendedor, con ubicación para el mapa)
--- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS puesto (
   vendedor_id      INT UNSIGNED NOT NULL,
   nombre           VARCHAR(120) NOT NULL,
@@ -110,9 +102,7 @@ CREATE TABLE IF NOT EXISTS puesto (
 ) ENGINE=InnoDB;
 
 
--- ------------------------------------------------------------
 -- 4. PEDIDOS (carrito y compras)
--- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS pedido (
   id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
   cliente_id   INT UNSIGNED NOT NULL,
@@ -148,10 +138,8 @@ CREATE TABLE IF NOT EXISTS pedido_item (
 ) ENGINE=InnoDB;
 
 
--- ------------------------------------------------------------
 -- 5. COLUMNAS QUE PUEDEN FALTAR EN UNA BASE DE DATOS ANTIGUA
 --    (si la base es nueva, no hace nada: ya vienen en el CREATE TABLE)
--- ------------------------------------------------------------
 SET @sql := IF(
   (SELECT COUNT(*) FROM information_schema.COLUMNS
    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'producto' AND COLUMN_NAME = 'disponible') = 0,
@@ -200,9 +188,7 @@ UPDATE producto SET disponible = (cantidad_disponible > 0);
 SET SQL_SAFE_UPDATES = 1;
 
 
--- ------------------------------------------------------------
 -- 6. VISTA: productos visibles para los clientes (index y explorar)
--- ------------------------------------------------------------
 CREATE OR REPLACE VIEW v_productos_activos AS
 SELECT
   p.id,
@@ -228,3 +214,16 @@ WHERE p.activo = 1
 
 -- Comprobación: debe listar las 8 tablas y la vista
 -- SHOW FULL TABLES;
+
+
+-- FRITOS TECH: campos de trazabilidad PayPal. Ejecutar una sola vez en fritos_tech.
+USE fritos_tech;
+
+ALTER TABLE pedido
+  ADD COLUMN pago_estado ENUM('no_aplica','pendiente','aprobado','fallido','reembolsado')
+    NOT NULL DEFAULT 'no_aplica',
+  ADD COLUMN paypal_order_id VARCHAR(80) NULL,
+  ADD COLUMN paypal_capture_id VARCHAR(80) NULL,
+  ADD COLUMN moneda_pago CHAR(3) NULL,
+  ADD COLUMN total_pago DECIMAL(12,2) NULL,
+  ADD UNIQUE KEY uq_pedido_paypal_order (paypal_order_id);

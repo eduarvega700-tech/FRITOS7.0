@@ -13,7 +13,7 @@ def _agrupar_items(filas):
     return items
 
 
-def crear(cliente_id, tipo, direccion, notas, items):
+def crear(cliente_id, tipo, direccion, notas, items, pago=None):
     """Crea pedido con precios vigentes y descuenta inventario en una transacción."""
     if not items:
         raise ValueError("Tu carrito está vacío.")
@@ -47,11 +47,21 @@ def crear(cliente_id, tipo, direccion, notas, items):
                 total += precio * cantidad
                 lineas.append((producto_id, f["nombre"], precio, cantidad))
 
-            cur.execute(
-                "INSERT INTO pedido (cliente_id,tipo_entrega,direccion,notas,total) "
-                "VALUES (%s,%s,%s,%s,%s)",
-                (cliente_id,tipo,direccion if tipo == "domicilio" else None,notas or None,total),
-            )
+            if pago:
+                cur.execute(
+                    "INSERT INTO pedido (cliente_id,tipo_entrega,direccion,notas,total,"
+                    "pago_estado,paypal_order_id,paypal_capture_id,moneda_pago,total_pago) "
+                    "VALUES (%s,%s,%s,%s,%s,'aprobado',%s,%s,%s,%s)",
+                    (cliente_id,tipo,direccion if tipo == "domicilio" else None,
+                     notas or None,total,pago["order_id"],pago["capture_id"],
+                     pago["currency"],pago["amount"]),
+                )
+            else:
+                cur.execute(
+                    "INSERT INTO pedido (cliente_id,tipo_entrega,direccion,notas,total) "
+                    "VALUES (%s,%s,%s,%s,%s)",
+                    (cliente_id,tipo,direccion if tipo == "domicilio" else None,notas or None,total),
+                )
             pedido_id = cur.lastrowid
             for producto_id, nombre, precio, cantidad in lineas:
                 cur.execute(
@@ -74,7 +84,8 @@ def crear(cliente_id, tipo, direccion, notas, items):
 def de_cliente(cliente_id):
     """Devuelve (pedidos, items_por_pedido) del cliente."""
     pedidos = consultar(
-        "SELECT id, tipo_entrega, direccion, notas, total, estado, creado_en "
+        "SELECT id, tipo_entrega, direccion, notas, total, estado, creado_en, "
+        "pago_estado, moneda_pago, total_pago, paypal_capture_id "
         "FROM pedido WHERE cliente_id = %s ORDER BY id DESC",
         (cliente_id,),
     )
@@ -146,3 +157,10 @@ def cambiar_estado(pedido_id, estado):
     except Exception:
         db.rollback()
         raise
+
+
+def por_paypal_order(order_id):
+    """Busca un pedido ya registrado para hacer idempotente la confirmación."""
+    return consultar(
+        "SELECT id, cliente_id FROM pedido WHERE paypal_order_id=%s", (order_id,), uno=True
+    )

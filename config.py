@@ -21,4 +21,14 @@ class Config:
         "autocommit": True,
     }
 
+    # PayPal: usar credenciales de Sandbox durante pruebas y Live en producción.
+    PAYPAL_CLIENT_ID = os.environ.get("PAYPAL_CLIENT_ID", "")
+    PAYPAL_CLIENT_SECRET = os.environ.get("PAYPAL_CLIENT_SECRET", "")
+    PAYPAL_MODE = os.environ.get("PAYPAL_MODE", "sandbox").lower()
+    PAYPAL_API_BASE = ("https://api-m.paypal.com" if PAYPAL_MODE == "live"
+                       else "https://api-m.sandbox.paypal.com")
+    PAYPAL_CURRENCY = "USD"  # PayPal REST no incluye COP en su lista de monedas de pago.
+    # Pesos colombianos por 1 USD. Debe configurarse con la tasa que decida el negocio.
+    PAYPAL_COP_PER_USD = float(os.environ.get("PAYPAL_COP_PER_USD", "0"))
+
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024  # 2 MB por foto
