@@ -38,6 +38,9 @@ RUTAS = [
     ("/carrito", carrito.carrito, GET),
     ("/api/carrito", carrito.api_carrito, POST),
     ("/pedido", carrito.pedido_nuevo, POST),
+    ("/pago/iniciar", carrito.pago_iniciar, POST),
+    ("/pago/retorno", carrito.pago_retorno, GET),
+    ("/pago/cancelado", carrito.pago_cancelado, GET),
     ("/mis-pedidos", carrito.mis_pedidos, GET),
 
     # Administrador

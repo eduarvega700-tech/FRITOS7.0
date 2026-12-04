@@ -4,6 +4,8 @@ from datetime import datetime
 
 from flask import Flask
 
+from dotenv import load_dotenv
+load_dotenv()
 import db
 import urls
 from config import Config
