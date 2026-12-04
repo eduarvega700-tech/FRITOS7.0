@@ -212,18 +212,22 @@ JOIN categoria c ON c.id = p.categoria_id
 WHERE p.activo = 1
   AND u.activo = 1;
 
--- Comprobación: debe listar las 8 tablas y la vista
+-- Comprobación: debe listar las 9 tablas y la vista
 -- SHOW FULL TABLES;
 
-
--- FRITOS TECH: campos de trazabilidad PayPal. Ejecutar una sola vez en fritos_tech.
 USE fritos_tech;
 
-ALTER TABLE pedido
-  ADD COLUMN pago_estado ENUM('no_aplica','pendiente','aprobado','fallido','reembolsado')
-    NOT NULL DEFAULT 'no_aplica',
-  ADD COLUMN paypal_order_id VARCHAR(80) NULL,
-  ADD COLUMN paypal_capture_id VARCHAR(80) NULL,
-  ADD COLUMN moneda_pago CHAR(3) NULL,
-  ADD COLUMN total_pago DECIMAL(12,2) NULL,
-  ADD UNIQUE KEY uq_pedido_paypal_order (paypal_order_id);
+CREATE TABLE IF NOT EXISTS pago (
+  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  pedido_id  INT UNSIGNED NOT NULL,
+  referencia VARCHAR(30)  NOT NULL,
+  correo     VARCHAR(120) NOT NULL,
+  monto      INT UNSIGNED NOT NULL,
+  estado     ENUM('aprobado','reembolsado') NOT NULL DEFAULT 'aprobado',
+  creado_en  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_pago_pedido (pedido_id),
+  UNIQUE KEY uq_pago_referencia (referencia),
+  CONSTRAINT fk_pago_pedido
+    FOREIGN KEY (pedido_id) REFERENCES pedido(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

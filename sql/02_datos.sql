@@ -1,3 +1,4 @@
+-- ============================================================
 -- 02_datos.sql   ·   FRITOS TECH
 -- SOLO DATOS DE EJEMPLO: vendedores, categorías, 38 productos
 -- (con su descripción), puestos y coordenadas del mapa.
@@ -5,6 +6,7 @@
 -- EJECUTAR SEGUNDO (después de 01_estructura.sql).
 -- Se puede ejecutar varias veces: no duplica datos
 -- (INSERT IGNORE) y no toca a los usuarios reales.
+-- ============================================================
 
 USE fritos_tech;
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -13,9 +15,11 @@ SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET SQL_SAFE_UPDATES = 0;
 
 
+-- ------------------------------------------------------------
 -- 1. VENDEDORES DE EJEMPLO
 -- Son "cuentas sin acceso": su clave_hash no es válida, así que nadie
 -- puede iniciar sesión con ellas. Sirven para que los productos tengan dueño.
+-- ------------------------------------------------------------
 INSERT IGNORE INTO usuario (nombre, correo, clave_hash, rol) VALUES
   ('La Delicia de la Abuela', 'delicia@fritostech.local',    'SIN-ACCESO', 'vendedor'),
   ('Sabor Caribe',            'saborcaribe@fritostech.local', 'SIN-ACCESO', 'vendedor'),
@@ -29,12 +33,16 @@ INSERT IGNORE INTO usuario (nombre, correo, clave_hash, rol) VALUES
   ('Mar y Sabor',             'marysabor@fritostech.local',   'SIN-ACCESO', 'vendedor');
 
 
+-- ------------------------------------------------------------
 -- 2. UN PUESTO POR CADA VENDEDOR
+-- ------------------------------------------------------------
 INSERT IGNORE INTO puesto (vendedor_id, nombre)
 SELECT id, nombre FROM usuario WHERE rol = 'vendedor';
 
 
+-- ------------------------------------------------------------
 -- 3. CATEGORÍAS
+-- ------------------------------------------------------------
 INSERT IGNORE INTO categoria (nombre, slug, imagen) VALUES
   ('Empanadas',       'empanadas',       'empanadas.png'),
   ('Arepas de huevo', 'arepas-de-huevo', 'arepas.png'),
@@ -44,8 +52,10 @@ INSERT IGNORE INTO categoria (nombre, slug, imagen) VALUES
   ('Otros',           'otros',           'otros.png');
 
 
+-- ------------------------------------------------------------
 -- 4. LOS 38 PRODUCTOS (ya incluyen su descripción)
 -- Entran con 0 unidades; el paso 6 les pone existencias de prueba.
+-- ------------------------------------------------------------
 INSERT IGNORE INTO producto
   (vendedor_id, categoria_id, nombre, descripcion, precio, etiqueta, destacado, rating, resenas)
 SELECT u.id, c.id, t.nombre, t.descripcion, t.precio, t.etiqueta, t.destacado, t.rating, t.resenas
@@ -93,7 +103,9 @@ JOIN usuario   u ON u.correo = t.correo
 JOIN categoria c ON c.slug   = t.slug;
 
 
+-- ------------------------------------------------------------
 -- 5. UBICACIÓN DE LOS PUESTOS EN EL MAPA (coordenadas aproximadas de ejemplo)
+-- ------------------------------------------------------------
 UPDATE puesto pu
 JOIN usuario u ON u.id = pu.vendedor_id
 JOIN (
@@ -114,10 +126,12 @@ SET pu.barrio = t.barrio,
 WHERE pu.latitud IS NULL;
 
 
+-- ------------------------------------------------------------
 -- 6. EXISTENCIAS DE PRUEBA para los productos de ejemplo
 --    (para que no salgan todos "Agotado"). Solo toca los productos de
 --    los vendedores @fritostech.local que estén en 0 unidades.
 --    Si no las quieres, borra este bloque o cambia el 20.
+-- ------------------------------------------------------------
 UPDATE producto p
 JOIN usuario u ON u.id = p.vendedor_id
 SET p.cantidad_disponible = 20,
@@ -128,9 +142,11 @@ WHERE u.correo LIKE '%@fritostech.local'
 SET SQL_SAFE_UPDATES = 1;
 
 
+-- ------------------------------------------------------------
 -- Comprobaciones (quita los "--" para ejecutarlas):
 -- SELECT COUNT(*) FROM usuario WHERE rol = 'vendedor';      -- 10
 -- SELECT COUNT(*) FROM categoria;                           -- 6
 -- SELECT COUNT(*) FROM producto;                            -- 38
 -- SELECT COUNT(*) FROM puesto WHERE latitud IS NOT NULL;    -- 10
 -- SELECT id, nombre FROM producto WHERE descripcion IS NULL OR descripcion = '';  -- 0 filas
+-- ------------------------------------------------------------
