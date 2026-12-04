@@ -3,7 +3,7 @@
 El nombre del endpoint es el nombre de la función de la vista, así que
 todos los url_for('...') de tus templates siguen funcionando igual.
 """
-from views import admin, auth, carrito, tienda, vendedor
+from views import admin, auth, carrito, pago, tienda, vendedor
 
 GET = ["GET"]
 POST = ["POST"]
@@ -37,11 +37,14 @@ RUTAS = [
     # Carrito y pedidos
     ("/carrito", carrito.carrito, GET),
     ("/api/carrito", carrito.api_carrito, POST),
-    ("/pedido", carrito.pedido_nuevo, POST),
-    ("/pago/iniciar", carrito.pago_iniciar, POST),
-    ("/pago/retorno", carrito.pago_retorno, GET),
-    ("/pago/cancelado", carrito.pago_cancelado, GET),
     ("/mis-pedidos", carrito.mis_pedidos, GET),
+
+    # Pasarela de pago propia (simulada)
+    ("/pago/iniciar", pago.pago_iniciar, POST),
+    ("/pago/pasarela", pago.pago_pasarela, GET),
+    ("/pago/pagar", pago.pago_confirmar, POST),
+    ("/pago/exito", pago.pago_exito, GET),
+    ("/pago/cancelar", pago.pago_cancelar, POST),
 
     # Administrador
     ("/admin", admin.admin_dashboard, GET),

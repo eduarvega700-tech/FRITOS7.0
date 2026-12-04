@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Pasarela de pago · FRITOS TECH{% endblock %}
+
+{% block contenido %}
+<section class="seccion">
+    <div class="container" style="max-width: 560px;">
+
+        <div class="alert alert-info d-flex align-items-start gap-2" role="note">
+            <i class="bi bi-shield-check fs-4" aria-hidden="true"></i>
+            <div>
+                <strong>Pasarela de pago de FRITOS TECH.</strong>
+                Es una simulación: <strong>no se cobra dinero real</strong> y no pedimos
+                tarjetas, teléfonos ni códigos.
+            </div>
+        </div>
+
+        <p class="rotulo">Pago</p>
+        <h1 class="titulo-script mb-4">Confirmar pago</h1>
+
+        <form class="carrito-resumen" method="post" action="{{ url_for('pago_confirmar') }}"
+              onsubmit="this.querySelector('button[type=submit]').disabled = true;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Productos</span>
+                <span>{{ unidades }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Entrega</span>
+                <span>{{ 'Domicilio' if tipo == 'domicilio' else 'Recoger en el local' }}</span>
+            </div>
+            <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+                <span>Total a pagar</span>
+                <span>{{ total|cop }} COP</span>
+            </div>
+
+            <label class="campo-etiqueta" for="correo">Correo para tu comprobante</label>
+            <input class="form-control mb-3" id="correo" name="correo" type="email"
+                   maxlength="120" required autocomplete="email"
+                   placeholder="tucorreo@ejemplo.com">
+
+            <button class="btn btn-fritos btn-lg rounded-pill w-100" type="submit">
+                Pagar {{ total|cop }}
+                <i class="bi bi-lock ms-1" aria-hidden="true"></i>
+            </button>
+        </form>
+
+        <form method="post" action="{{ url_for('pago_cancelar') }}" class="text-center mt-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-link enlace-naranja" type="submit">
+                Cancelar y volver al carrito
+            </button>
+        </form>
+    </div>
+</section>
+{% endblock %}
