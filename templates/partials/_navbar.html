@@ -5,7 +5,7 @@
 <header class="ft-header sticky-top">
 
     <nav class="navbar navbar-expand-lg navbar-dark"
-        aria-label="{{ 'NavegaciÃ³n del panel de administraciÃ³n' if es_admin else ('NavegaciÃ³n del panel del vendedor' if es_vendedor else 'NavegaciÃ³n principal') }}">
+        aria-label="{{ 'Navegación del panel de administración' if es_admin else ('Navegación del panel del vendedor' if es_vendedor else 'Navegación principal') }}">
 
         <div class="container">
 
@@ -18,7 +18,7 @@
                 <span class="lh-1">
                     <span class="marca">FRITOS TECH</span>
                     {% if es_admin %}
-                    <span class="lema font-script d-block">Panel de administraciÃ³n</span>
+                    <span class="lema font-script d-block">Panel de administración</span>
                     {% elif es_vendedor %}
                     <span class="lema font-script d-block">Panel del vendedor</span>
                     {% else %}
@@ -29,17 +29,17 @@
 
             </a>
 
-            <!-- BOTÃ“N DEL MENÃš PARA MÃ“VILES -->
+            <!-- BOTÓN DEL MENÚ PARA MÓVILES -->
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
-                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menÃº">
+                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <!-- CONTENIDO DEL MENÃš -->
+            <!-- CONTENIDO DEL MENÚ -->
             <div class="collapse navbar-collapse" id="menuPrincipal">
 
                 {% if es_admin %}
-                <!-- ============ NAVEGACIÃ“N DEL ADMINISTRADOR ============ -->
+                <!-- ============ NAVEGACIÓN DEL ADMINISTRADOR ============ -->
                 <ul class="navbar-nav mx-lg-auto gap-lg-3">
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'admin_dashboard' }}"
@@ -62,7 +62,7 @@
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'admin_categorias' }}"
                             href="{{ url_for('admin_categorias') }}">
-                            <i class="bi bi-grid me-1" aria-hidden="true"></i>CategorÃ­as
+                            <i class="bi bi-grid me-1" aria-hidden="true"></i>Categorías
                         </a>
                     </li>
                     <li class="nav-item">
@@ -90,7 +90,7 @@
                 </div>
 
                 {% elif es_vendedor %}
-                <!-- ============ NAVEGACIÃ“N DEL VENDEDOR ============ -->
+                <!-- ============ NAVEGACIÓN DEL VENDEDOR ============ -->
                 <ul class="navbar-nav mx-lg-auto gap-lg-3">
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'panel_vendedor' }}"
@@ -135,7 +135,7 @@
                 </div>
 
                 {% else %}
-                <!-- NAVEGACIÃ“N DE LA TIENDA -->
+                <!-- NAVEGACIÓN DE LA TIENDA -->
                 <ul class="navbar-nav mx-lg-auto gap-lg-4">
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'index' }}"
@@ -175,8 +175,8 @@
                     <form class="buscador" id="form-buscador" action="{{ url_for('explorar') }}" method="get"
                         role="search">
                         <input class="buscador__input" id="buscador-input" type="search" name="q"
-                            value="{{ request.args.get('q', '') }}" placeholder="Buscar fritosâ€¦"
-                            aria-label="Buscar fritos" autocomplete="off" maxlength="60">
+                            value="{{ request.args.get('q', '') }}" placeholder="Buscar fritos¦"
+                            aria-label="tos" autocomplete="off" maxlength="60">
                         <button class="btn-icono buscador__boton" id="buscador-boton" type="submit"
                             aria-label="Buscar fritos" aria-expanded="false">
                             <i class="bi bi-search" aria-hidden="true"></i>
@@ -196,7 +196,7 @@
                         <span id="cart-count" class="cart-count" hidden>0</span>
                     </a>
 
-                    <!-- INICIAR SESIÃ“N / SALIR -->
+                    <!-- INICIAR SESIÓN / SALIR -->
                     {% if session.get('rol') %}
 
                     <span class="saludo-usuario text-nowrap">
