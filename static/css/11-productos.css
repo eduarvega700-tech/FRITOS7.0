@@ -178,5 +178,53 @@
     font-weight: 700;
     color: var(--ft-naranja);
 }
+#grilla-populares .producto__imagen {
+  overflow: hidden;
+}
 
+#grilla-populares .producto__imagen img {
+  transition: transform 300ms ease-out;
+}
 
+#grilla-populares .producto:hover .producto__imagen img {
+  transform: scale(1.15);
+}
+/* Foto de la categoría */
+li > .nose {
+  transition: transform 250ms ease-out;
+}
+
+/* Nombre debajo de la foto */
+li > .nose + .cat .cat__nombre {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 0.5rem;
+  transition: color 250ms ease, background-color 250ms ease;
+}
+
+/* Zoom de la foto */
+li:is(:hover, :focus-within) > .nose {
+  transform: scale(1.1);
+}
+
+/* Fondo naranja translúcido detrás del nombre */
+li:is(:hover, :focus-within) > .nose + .cat .cat__nombre {
+  color: #8a390d;
+  background-color: rgba(244, 119, 33, 0.18);
+}
+#grilla-populares .producto__imagen img {
+  transition: transform 300ms ease;
+}
+
+#grilla-populares .producto__contenido {
+  transition: background-color 300ms ease;
+}
+
+/* Al pasar el mouse por cualquier parte de la tarjeta */
+#grilla-populares .producto:is(:hover, :focus-within) .producto__imagen img {
+  transform: scale(1.15);
+}
+
+#grilla-populares .producto:is(:hover, :focus-within) .producto__contenido {
+  background-color: rgba(244, 119, 33, 0.18);
+}
