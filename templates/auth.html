@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Iniciar sesión · FRITOS TECH{% endblock %}
@@ -46,130 +45,72 @@
             <!-- Formulario de inicio de sesión -->
             <div class="col-lg-7">
                 <div class="auth-card auth-card--solo">
-            <div class="auth-card__col" id="iniciar-sesion">
+                    <div class="auth-card__col" id="iniciar-sesion">
 
-                <span class="auth-card__icono" aria-hidden="true">
-                    <i class="bi bi-person"></i>
-                </span>
+                        <span class="auth-card__icono" aria-hidden="true">
+                            <i class="bi bi-person"></i>
+                        </span>
 
-                <h2 class="auth-card__titulo">
-                    Iniciar sesión
-                </h2>
+                        <h2 class="auth-card__titulo">
+                            Iniciar sesión
+                        </h2>
 
-                <p class="auth-card__sub">
-                    Ingresa a tu cuenta para continuar.
-                </p>
+                        <p class="auth-card__sub">
+                            Ingresa a tu cuenta para continuar.
+                        </p>
 
-                <p class="small mb-3">
-                    Has seleccionado:
-                    <strong>{{ rol.nombre }}</strong>
-                </p>
+                        <p class="small mb-3">
+                            Has seleccionado:
+                            <strong>{{ rol.nombre }}</strong>
+                        </p>
 
-                <!-- Mensajes de Flask -->
-                {% with mensajes = get_flashed_messages(with_categories=true) %}
-                    {% for categoria, texto in mensajes %}
-                    <div
-                        class="alert alert-{{ categoria }} py-2 small"
-                        role="alert"
-                    >
-                        {{ texto }}
-                    </div>
-                    {% endfor %}
-                {% endwith %}
+                        <!-- Mensajes de Flask -->
+                        {% with mensajes = get_flashed_messages(with_categories=true) %}
+                        {% for categoria, texto in mensajes %}
+                        <div class="alert alert-{{ categoria }} py-2 small" role="alert">
+                            {{ texto }}
+                        </div>
+                        {% endfor %}
+                        {% endwith %}
 
-                <form
-                    method="post"
-                    action="{{ url_for('acceso_rol', rol=rol.slug) }}"
-                >
-                    <input
-                        type="hidden"
-                        name="csrf_token"
-                        value="{{ csrf_token() }}"
-                    >
+                        <form method="post" action="{{ url_for('acceso_rol', rol=rol.slug) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-                    <label
-                        class="campo-etiqueta"
-                        for="correo-login"
-                    >
-                        Correo electrónico
-                    </label>
+                            <label class="campo-etiqueta" for="correo-login">
+                                Correo electrónico
+                            </label>
 
-                    <div class="campo">
-                        <i
-                            class="bi bi-envelope"
-                            aria-hidden="true"
-                        ></i>
+                            <div class="campo">
+                                <i class="bi bi-envelope" aria-hidden="true"></i>
 
-                        <input
-                            class="form-control"
-                            id="correo-login"
-                            name="correo"
-                            type="email"
-                            placeholder="ejemplo@correo.com"
-                            autocomplete="email"
-                            required
-                        >
-                    </div>
+                                <input class="form-control" id="correo-login" name="correo" type="email"
+                                    placeholder="ejemplo@correo.com" autocomplete="email" required>
+                            </div>
 
-                    <label
-                        class="campo-etiqueta"
-                        for="clave-login"
-                    >
-                        Contraseña
-                    </label>
+                            <label class="campo-etiqueta" for="clave-login">
+                                Contraseña
+                            </label>
 
-                    <div class="campo">
-                        <i
-                            class="bi bi-lock"
-                            aria-hidden="true"
-                        ></i>
+                            <div class="campo">
+                                <i class="bi bi-lock" aria-hidden="true"></i>
 
-                        <input
-                            class="form-control"
-                            id="clave-login"
-                            name="clave"
-                            type="password"
-                            placeholder="Ingresa tu contraseña"
-                            autocomplete="current-password"
-                            required
-                        >
+                                <input class="form-control" id="clave-login" name="clave" type="password"
+                                    placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
 
-                                <button
-                                    class="campo__ver"
-                                    type="button"
-                                    data-ver-clave="clave-login"
-                                    aria-label="Mostrar contraseña"
-                                    aria-pressed="false"
-                                >
-                                    <i
-                                        class="bi bi-eye-slash"
-                                        aria-hidden="true"
-                                    ></i>
+                                <button class="campo__ver" type="button" data-ver-clave="clave-login"
+                                    aria-label="Mostrar contraseña" aria-pressed="false">
+                                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
                                 </button>
                             </div>
 
-                            <div class="text-end my-3 small">
-                                <a
-                                    class="enlace-naranja"
-                                    href="{{ url_for(
-                                        'proximamente',
-                                        pagina='recuperar-contrasena'
-                                    ) }}"
-                                >
-                                    ¿Olvidaste tu contraseña?
-                                </a>
-                            </div>
+                            <a class="enlace-naranja" href="{{ url_for('recuperar_contrasena') }}">
+                                ¿Olvidaste tu contraseña?
+                            </a>
 
                             <!-- Botón 1: iniciar sesión -->
-                            <button
-                                class="btn btn-fritos btn-lg rounded-pill w-100"
-                                type="submit"
-                            >
+                            <button class="btn btn-fritos btn-lg rounded-pill w-100" type="submit">
                                 Iniciar sesión
-                                <i
-                                    class="bi bi-arrow-right ms-1"
-                                    aria-hidden="true"
-                                ></i>
+                                <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                             </button>
                         </form>
 
@@ -179,15 +120,10 @@
                         </div>
 
                         <!-- El administrador se crea desde la herramienta local crear_admin.py. -->
-                        <a
-                            class="btn btn-contorno-naranja btn-lg rounded-pill w-100"
-                            href="{{ url_for('registro_rol', rol=rol.slug) }}"
-                        >
+                        <a class="btn btn-contorno-naranja btn-lg rounded-pill w-100"
+                            href="{{ url_for('registro_rol', rol=rol.slug) }}">
                             Registrarme
-                            <i
-                                class="bi bi-person-plus ms-1"
-                                aria-hidden="true"
-                            ></i>
+                            <i class="bi bi-person-plus ms-1" aria-hidden="true"></i>
                         </a>
                         {% else %}
                         <p class="small text-secondary text-center mt-3 mb-0">
@@ -196,14 +132,8 @@
                         {% endif %}
 
                         <div class="text-center mt-4">
-                            <a
-                                class="enlace-naranja"
-                                href="{{ url_for('iniciar_sesion') }}"
-                            >
-                                <i
-                                    class="bi bi-arrow-left"
-                                    aria-hidden="true"
-                                ></i>
+                            <a class="enlace-naranja" href="{{ url_for('iniciar_sesion') }}">
+                                <i class="bi bi-arrow-left" aria-hidden="true"></i>
                                 Cambiar de rol
                             </a>
                         </div>

@@ -228,3 +228,18 @@ WHERE p.activo = 1
 
 -- Comprobación: debe listar las 8 tablas y la vista
 -- SHOW FULL TABLES;
+
+-- Recuperacion de contraseña 
+CREATE TABLE IF NOT EXISTS recuperacion_contrasena (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    correo VARCHAR(150) NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expira_en DATETIME NOT NULL,
+    usado_en DATETIME NULL,
+    creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_token_hash (token_hash),
+    INDEX idx_recuperacion_correo (correo),
+    INDEX idx_recuperacion_expira (expira_en)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

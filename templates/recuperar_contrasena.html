@@ -1,0 +1,97 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Recuperar contraseña · FRITOS TECH{% endblock %}
+
+{% block mensajes %}{% endblock %}
+
+{% block contenido %}
+<section class="auth">
+    <div class="container">
+        <div class="row align-items-center justify-content-center g-5 auth__fila">
+
+            <div class="col-lg-5 auth__izq">
+                <p class="font-script auth__hola">FRITOS TECH</p>
+
+                <h1 class="auth__marca">
+                    <span>RECUPERA</span>
+                    <span class="auth__marca-tech">TU CUENTA</span>
+                </h1>
+
+                <p class="font-script auth__lema">
+                    ¡Volvamos a conectarnos!
+                </p>
+
+                <p class="auth__texto">
+                    Queremos que sigas disfrutando de los mejores
+                    fritos tradicionales. Recupera tu acceso de forma
+                    fácil y segura.
+                </p>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="auth-card auth-card--solo">
+                    <div class="auth-card__col">
+
+                        <span class="auth-card__icono" aria-hidden="true">
+                            <i class="bi bi-envelope-lock"></i>
+                        </span>
+
+                        <h2 class="auth-card__titulo">
+                            ¿Olvidaste tu contraseña?
+                        </h2>
+
+                        <p class="auth-card__sub">
+                            Escribe el correo asociado a tu cuenta.
+                            Te enviaremos un enlace para recuperarla.
+                        </p>
+
+                        {% with mensajes = get_flashed_messages(with_categories=true) %}
+                        {% for categoria, texto in mensajes %}
+                        <div class="alert alert-{{ categoria }} py-2 small" role="alert">
+                            {{ texto }}
+                        </div>
+                        {% endfor %}
+                        {% endwith %}
+
+                        <form method="post">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <label class="campo-etiqueta" for="correo-recuperacion">
+                                Correo electrónico
+                            </label>
+
+                            <div class="campo">
+                                <i class="bi bi-envelope" aria-hidden="true"></i>
+
+                                <input class="form-control"
+                                    id="correo-recuperacion"
+                                    name="correo"
+                                    type="email"
+                                    placeholder="ejemplo@correo.com"
+                                    autocomplete="email"
+                                    maxlength="150"
+                                    required>
+                            </div>
+
+                            <button class="btn btn-fritos btn-lg rounded-pill w-100" type="submit">
+                                Enviar instrucciones
+                                <i class="bi bi-send ms-1" aria-hidden="true"></i>
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4">
+                            <a class="enlace-naranja" href="{{ url_for('iniciar_sesion') }}">
+                                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                                Volver al inicio de sesión
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

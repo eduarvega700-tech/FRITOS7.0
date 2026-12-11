@@ -52,6 +52,10 @@ RUTAS = [
     ("/admin/pedidos", admin.admin_pedidos, GET),
     ("/admin/pedidos/<int:pedido_id>/estado", admin.admin_pedido_estado, POST),
 
+    # Recuperar contraseña
+    ("/recuperar-contrasena", auth.recuperar_contrasena, GET_POST),
+    ("/restablecer-contrasena/<token>", auth.restablecer_contrasena, GET_POST),
+
     # Páginas pendientes (siempre la última: atrapa /<pagina>)
     ("/<pagina>", tienda.proximamente, GET),
 ]

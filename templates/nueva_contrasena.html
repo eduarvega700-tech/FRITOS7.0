@@ -1,0 +1,127 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Nueva contraseña · FRITOS TECH{% endblock %}
+
+{% block mensajes %}{% endblock %}
+
+{% block contenido %}
+<section class="auth">
+    <div class="container">
+        <div class="row align-items-center justify-content-center g-5 auth__fila">
+
+            <div class="col-lg-5 auth__izq">
+                <p class="font-script auth__hola">FRITOS TECH</p>
+
+                <h1 class="auth__marca">
+                    <span>UNA NUEVA</span>
+                    <span class="auth__marca-tech">OPORTUNIDAD</span>
+                </h1>
+
+                <p class="font-script auth__lema">
+                    Tu cuenta, más segura.
+                </p>
+
+                <p class="auth__texto">
+                    Crea una contraseña nueva para volver a disfrutar
+                    de nuestra experiencia digital.
+                </p>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="auth-card auth-card--solo">
+                    <div class="auth-card__col">
+
+                        <span class="auth-card__icono" aria-hidden="true">
+                            <i class="bi bi-shield-lock"></i>
+                        </span>
+
+                        <h2 class="auth-card__titulo">
+                            Nueva contraseña
+                        </h2>
+
+                        <p class="auth-card__sub">
+                            Escribe y confirma tu nueva contraseña.
+                            Debe tener al menos 8 caracteres.
+                        </p>
+
+                        {% with mensajes = get_flashed_messages(with_categories=true) %}
+                        {% for categoria, texto in mensajes %}
+                        <div class="alert alert-{{ categoria }} py-2 small" role="alert">
+                            {{ texto }}
+                        </div>
+                        {% endfor %}
+                        {% endwith %}
+
+                        <form method="post">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <label class="campo-etiqueta" for="clave">
+                                Nueva contraseña
+                            </label>
+
+                            <div class="campo">
+                                <i class="bi bi-lock" aria-hidden="true"></i>
+
+                                <input class="form-control"
+                                    id="clave"
+                                    name="clave"
+                                    type="password"
+                                    placeholder="Mínimo 8 caracteres"
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                    required>
+
+                                <button class="campo__ver" type="button"
+                                    data-ver-clave="clave"
+                                    aria-label="Mostrar contraseña"
+                                    aria-pressed="false">
+                                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                                </button>
+                            </div>
+
+                            <label class="campo-etiqueta" for="confirmar_clave">
+                                Confirmar contraseña
+                            </label>
+
+                            <div class="campo">
+                                <i class="bi bi-lock-fill" aria-hidden="true"></i>
+
+                                <input class="form-control"
+                                    id="confirmar_clave"
+                                    name="confirmar_clave"
+                                    type="password"
+                                    placeholder="Repite tu contraseña"
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                    required>
+
+                                <button class="campo__ver" type="button"
+                                    data-ver-clave="confirmar_clave"
+                                    aria-label="Mostrar contraseña"
+                                    aria-pressed="false">
+                                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                                </button>
+                            </div>
+
+                            <button class="btn btn-fritos btn-lg rounded-pill w-100" type="submit">
+                                Cambiar contraseña
+                                <i class="bi bi-check-circle ms-1" aria-hidden="true"></i>
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4">
+                            <a class="enlace-naranja" href="{{ url_for('iniciar_sesion') }}">
+                                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                                Volver al inicio de sesión
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}
