@@ -9,11 +9,13 @@ import urls
 from config import Config
 from helpers import formato_cop, token_csrf, verificar_csrf
 from views import errores
+from correo import inicializar_correo
 
 
 def crear_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+    inicializar_correo(app)
     app.config["UPLOAD_FOLDER"] = os.path.join(app.static_folder, "uploads")
 
     db.init_app(app)

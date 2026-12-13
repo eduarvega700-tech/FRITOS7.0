@@ -22,3 +22,10 @@ class Config:
     }
 
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024  # 2 MB por foto
+        # Configuración del correo de recuperación.
+    MAIL_SERVER = "smtp.gmail.com"
+    MAIL_PORT = 587
+    MAIL_USE_TLS = True
+    MAIL_USERNAME = os.environ.get("FRITOS_EMAIL", "")
+    MAIL_PASSWORD = os.environ.get("FRITOS_EMAIL_PASSWORD", "").replace(" ", "")
+    MAIL_DEFAULT_SENDER = os.environ.get("FRITOS_EMAIL", "")

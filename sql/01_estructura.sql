@@ -215,19 +215,17 @@ WHERE p.activo = 1
 -- Comprobación: debe listar las 9 tablas y la vista
 -- SHOW FULL TABLES;
 
-USE fritos_tech;
+-- Recuperacion de contraseña 
+CREATE TABLE IF NOT EXISTS recuperacion_contrasena (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    correo VARCHAR(150) NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expira_en DATETIME NOT NULL,
+    usado_en DATETIME NULL,
+    creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-CREATE TABLE IF NOT EXISTS pago (
-  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  pedido_id  INT UNSIGNED NOT NULL,
-  referencia VARCHAR(30)  NOT NULL,
-  correo     VARCHAR(120) NOT NULL,
-  monto      INT UNSIGNED NOT NULL,
-  estado     ENUM('aprobado','reembolsado') NOT NULL DEFAULT 'aprobado',
-  creado_en  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uq_pago_pedido (pedido_id),
-  UNIQUE KEY uq_pago_referencia (referencia),
-  CONSTRAINT fk_pago_pedido
-    FOREIGN KEY (pedido_id) REFERENCES pedido(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_token_hash (token_hash),
+    INDEX idx_recuperacion_correo (correo),
+    INDEX idx_recuperacion_expira (expira_en)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
