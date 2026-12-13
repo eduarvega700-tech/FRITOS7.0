@@ -49,7 +49,7 @@
 
             <!-- Resumen y datos del pedido -->
             <div class="col-lg-5">
-                <form class="carrito-resumen" method="post" action="{{ url_for('pedido_nuevo') }}" id="carrito-form">
+                <form class="carrito-resumen" method="post" action="{{ url_for('pago_iniciar') }}" id="carrito-form">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                     <input type="hidden" name="items" id="carrito-items">
@@ -242,9 +242,14 @@
 
                     {% if session.get('rol') == 'cliente' %}
                     <button class="btn btn-fritos btn-lg rounded-pill w-100" type="submit">
-                        Realizar pedido
+                        Ir a pagar
                         <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                     </button>
+
+                    <p class="small text-muted text-center mt-2 mb-0">
+                        <i class="bi bi-lock me-1" aria-hidden="true"></i>
+                        Pagas en nuestra pasarela. Es una simulación: no se cobra dinero real.
+                    </p>
 
                     {% elif session.get('usuario_id') %}
                     <p class="small text-muted mb-0">

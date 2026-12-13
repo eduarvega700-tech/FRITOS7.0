@@ -13,8 +13,12 @@ def _agrupar_items(filas):
     return items
 
 
-def crear(cliente_id, tipo, direccion, notas, items):
-    """Crea pedido con precios vigentes y descuenta inventario en una transacción."""
+def crear(cliente_id, tipo, direccion, notas, items, pago=None):
+    """Crea pedido con precios vigentes y descuenta inventario en una transacción.
+
+    Si llega `pago` (referencia, correo y monto aprobado en la pasarela), el pago se
+    guarda en la misma transacción: o se registra todo, o no se registra nada.
+    """
     if not items:
         raise ValueError("Tu carrito está vacío.")
     db = get_db()
@@ -47,6 +51,9 @@ def crear(cliente_id, tipo, direccion, notas, items):
                 total += precio * cantidad
                 lineas.append((producto_id, f["nombre"], precio, cantidad))
 
+            if pago and total != pago["monto"]:
+                raise ValueError("Los precios cambiaron mientras pagabas. Revisa tu carrito y vuelve a intentarlo.")
+
             cur.execute(
                 "INSERT INTO pedido (cliente_id,tipo_entrega,direccion,notas,total) "
                 "VALUES (%s,%s,%s,%s,%s)",
@@ -64,6 +71,11 @@ def crear(cliente_id, tipo, direccion, notas, items):
                     "disponible=(cantidad_disponible-%s > 0) WHERE id=%s",
                     (cantidad,cantidad,producto_id),
                 )
+            if pago:
+                cur.execute(
+                    "INSERT INTO pago (pedido_id,referencia,correo,monto) VALUES (%s,%s,%s,%s)",
+                    (pedido_id,pago["referencia"],pago["correo"],total),
+                )
         db.commit()
     except Exception:
         db.rollback()
@@ -74,8 +86,10 @@ def crear(cliente_id, tipo, direccion, notas, items):
 def de_cliente(cliente_id):
     """Devuelve (pedidos, items_por_pedido) del cliente."""
     pedidos = consultar(
-        "SELECT id, tipo_entrega, direccion, notas, total, estado, creado_en "
-        "FROM pedido WHERE cliente_id = %s ORDER BY id DESC",
+        "SELECT p.id, p.tipo_entrega, p.direccion, p.notas, p.total, p.estado, p.creado_en, "
+        "       g.referencia AS pago_referencia, g.estado AS pago_estado "
+        "FROM pedido p LEFT JOIN pago g ON g.pedido_id = p.id "
+        "WHERE p.cliente_id = %s ORDER BY p.id DESC",
         (cliente_id,),
     )
     filas = consultar(
@@ -133,6 +147,8 @@ def cambiar_estado(pedido_id, estado):
                 db.rollback()
                 return False
             if estado == "cancelado":
+                # Si el pedido estaba pagado, el pago pasa a reembolsado.
+                cur.execute("UPDATE pago SET estado='reembolsado' WHERE pedido_id=%s AND estado='aprobado'", (pedido_id,))
                 cur.execute("SELECT producto_id,cantidad FROM pedido_item WHERE pedido_id=%s", (pedido_id,))
                 for item in cur.fetchall():
                     if item["producto_id"] is not None:

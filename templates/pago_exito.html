@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Compra confirmada · FRITOS TECH{% endblock %}
+
+{% block contenido %}
+<section class="seccion">
+    <div class="container text-center" style="max-width: 560px;">
+        {# main.js vacía el carrito del navegador al ver este marcador #}
+        <div data-vaciar-carrito hidden></div>
+
+        <i class="bi bi-check-circle-fill display-3 text-success" aria-hidden="true"></i>
+        <h1 class="titulo-script my-3">¡Pago aprobado!</h1>
+        <p class="text-muted">Tu pedido fue recibido. Te avisaremos cuando avance.</p>
+
+        <div class="alert alert-info text-start small" role="note">
+            <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
+            Pasarela simulada: <strong>no se cobró dinero real</strong>.
+        </div>
+
+        <ul class="list-group text-start mb-4">
+            <li class="list-group-item d-flex justify-content-between">
+                <span class="text-muted">Pedido</span><strong>#{{ pedido_id }}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span class="text-muted">Referencia de pago</span><strong>{{ referencia }}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span class="text-muted">Total</span><strong>{{ total|cop }} COP</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span class="text-muted">Correo</span><strong>{{ correo }}</strong>
+            </li>
+        </ul>
+
+        <a class="btn btn-fritos btn-lg rounded-pill" href="{{ url_for('mis_pedidos') }}">
+            Ver mis pedidos
+            <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+    </div>
+</section>
+{% endblock %}
