@@ -1,6 +1,9 @@
-﻿{%- from 'partials/_macros.html' import media %}
+
+{%- from 'partials/_macros.html' import media %}
 {%- set es_admin = session.get('rol') == 'administrador' %}
 {%- set es_vendedor = session.get('rol') == 'vendedor' %}
+{%- set rol_usuario = session.get('rol') %}
+{%- set puede_vincular_proveedores = rol_usuario in ('cliente', 'vendedor', 'domiciliario') %}
 
 <header class="ft-header sticky-top">
 
@@ -10,28 +13,37 @@
         <div class="container">
 
             <!-- LOGO Y NOMBRE DE LA MARCA -->
-            <a class="navbar-brand d-flex align-items-center gap-2"
+            <a class="navbar-brand d-flex align-items-center gap-2 flex-shrink-0"
                 href="{{ url_for('admin_dashboard') if es_admin else (url_for('panel_vendedor') if es_vendedor else url_for('index')) }}">
 
-                <img class="logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo de Fritos Tech">
+                <img class="logo"
+                    src="{{ url_for('static', filename='img/logo.png') }}"
+                    alt="Logo de Fritos Tech">
 
                 <span class="lh-1">
                     <span class="marca">FRITOS TECH</span>
+
                     {% if es_admin %}
                     <span class="lema font-script d-block">Panel de administración</span>
                     {% elif es_vendedor %}
                     <span class="lema font-script d-block">Panel del vendedor</span>
                     {% else %}
                     <span class="lema font-script d-block">
-                        <i>El sabor local, conectado.</i></span>
+                        <i>El sabor local, conectado.</i>
+                    </span>
                     {% endif %}
                 </span>
-
             </a>
 
             <!-- BOTÓN DEL MENÚ PARA MÓVILES -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
-                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+            <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#menuPrincipal"
+                aria-controls="menuPrincipal"
+                aria-expanded="false"
+                aria-label="Abrir menú">
+
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -39,194 +51,349 @@
             <div class="collapse navbar-collapse" id="menuPrincipal">
 
                 {% if es_admin %}
-                <!-- ============ NAVEGACIÓN DEL ADMINISTRADOR ============ -->
+
+                <!-- NAVEGACIÓN DEL ADMINISTRADOR -->
                 <ul class="navbar-nav mx-lg-auto gap-lg-3">
+
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'admin_dashboard' }}"
                             href="{{ url_for('admin_dashboard') }}">
                             <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Dashboard
                         </a>
                     </li>
+
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'admin_usuarios' }}"
                             href="{{ url_for('admin_usuarios') }}">
                             <i class="bi bi-people me-1" aria-hidden="true"></i>Usuarios
                         </a>
                     </li>
+
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'admin_productos' }}"
                             href="{{ url_for('admin_productos') }}">
                             <i class="bi bi-basket2 me-1" aria-hidden="true"></i>Productos
                         </a>
                     </li>
+
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'admin_categorias' }}"
                             href="{{ url_for('admin_categorias') }}">
                             <i class="bi bi-grid me-1" aria-hidden="true"></i>Categorías
                         </a>
                     </li>
+
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'admin_pedidos' }}"
                             href="{{ url_for('admin_pedidos') }}">
                             <i class="bi bi-receipt me-1" aria-hidden="true"></i>Pedidos
                         </a>
                     </li>
+
                 </ul>
 
                 <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+
                     <span class="small text-white-50 d-none d-xl-inline">
                         <i class="bi bi-shield-lock" aria-hidden="true"></i>
                         {{ session['nombre'] }}
                     </span>
 
-                    <a class="btn btn-contorno-claro rounded-pill" href="{{ url_for('index') }}">
+                    <a class="btn btn-contorno-claro rounded-pill"
+                        href="{{ url_for('index') }}">
                         <i class="bi bi-arrow-up-right-square me-1" aria-hidden="true"></i>Ver tienda
                     </a>
 
                     <form method="post" action="{{ url_for('salir') }}" class="m-0">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button class="btn btn-outline-light rounded-pill" type="submit">Salir</button>
+                        <button class="btn btn-outline-light rounded-pill" type="submit">
+                            Salir
+                        </button>
                     </form>
+
                 </div>
 
                 {% elif es_vendedor %}
-                <!-- ============ NAVEGACIÓN DEL VENDEDOR ============ -->
-                <ul class="navbar-nav mx-lg-auto gap-lg-3">
+
+                <!-- NAVEGACIÓN DEL VENDEDOR -->
+                <ul class="navbar-nav mx-lg-auto gap-lg-2">
+
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'panel_vendedor' }}"
                             href="{{ url_for('panel_vendedor') }}">
                             <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Panel
                         </a>
                     </li>
+
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint in ('mis_productos', 'producto_editar') }}"
                             href="{{ url_for('mis_productos') }}">
                             <i class="bi bi-basket2 me-1" aria-hidden="true"></i>Mis productos
                         </a>
                     </li>
+
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'producto_nuevo' }}"
                             href="{{ url_for('producto_nuevo') }}">
                             <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Agregar producto
                         </a>
                     </li>
+
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'mis_ventas' }}"
                             href="{{ url_for('mis_ventas') }}">
                             <i class="bi bi-receipt me-1" aria-hidden="true"></i>Mis ventas
                         </a>
                     </li>
+
                 </ul>
 
-                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
-                    <span class="small text-white-50 d-none d-xl-inline">
+                <!-- ACCIONES DEL VENDEDOR -->
+                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0 flex-wrap flex-xl-nowrap">
+
+                    <span class="small text-white-50 text-truncate d-none d-xl-inline"
+                        style="max-width: 125px;">
                         <i class="bi bi-shop" aria-hidden="true"></i>
                         {{ session['nombre'] }}
                     </span>
 
-                    <a class="btn btn-contorno-claro rounded-pill" href="{{ url_for('index') }}">
+                    <a class="btn btn-contorno-claro rounded-pill text-nowrap"
+                        href="{{ url_for('index') }}">
                         <i class="bi bi-arrow-up-right-square me-1" aria-hidden="true"></i>Ver tienda
                     </a>
 
+                    {% if puede_vincular_proveedores %}
+                    <div class="dropdown">
+
+                        <button class="btn btn-contorno-claro btn-sm rounded-pill dropdown-toggle text-nowrap"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            <i class="bi bi-link-45deg me-1" aria-hidden="true"></i>
+                            Vincular cuenta
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end">
+
+                            <li>
+                                <button
+                                    type="button"
+                                    class="dropdown-item"
+                                    id="btn-vincular-google"
+                                    data-link-url="{{ url_for('vincular_google') }}"
+                                    data-csrf="{{ csrf_token() }}">
+
+                                    <i class="bi bi-google me-2" aria-hidden="true"></i>
+                                    Vincular Google
+                                </button>
+                            </li>
+
+                            <li>
+                                <button
+                                    type="button"
+                                    class="dropdown-item"
+                                    id="btn-vincular-apple"
+                                    data-link-url="{{ url_for('vincular_apple') }}"
+                                    data-csrf="{{ csrf_token() }}">
+
+                                    <i class="bi bi-apple me-2" aria-hidden="true"></i>
+                                    Vincular Apple
+                                </button>
+                            </li>
+
+                        </ul>
+                    </div>
+                    {% endif %}
+
                     <form method="post" action="{{ url_for('salir') }}" class="m-0">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button class="btn btn-outline-light rounded-pill" type="submit">Salir</button>
+                        <button class="btn btn-outline-light rounded-pill text-nowrap" type="submit">
+                            Salir
+                        </button>
                     </form>
+
                 </div>
 
                 {% else %}
+
                 <!-- NAVEGACIÓN DE LA TIENDA -->
-                <ul class="navbar-nav mx-lg-auto gap-lg-4">
+                <ul class="navbar-nav mx-lg-auto gap-lg-2">
+
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'index' }}"
-                            href="{{ url_for('index') }}">Inicio</a>
+                            href="{{ url_for('index') }}">
+                            Inicio
+                        </a>
                     </li>
+
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'explorar' }}"
-                            href="{{ url_for('explorar') }}">Explorar</a>
+                            href="{{ url_for('explorar') }}">
+                            Explorar
+                        </a>
                     </li>
+
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'puestos' }}"
-                            href="{{ url_for('puestos') }}">Puestos</a>
+                            href="{{ url_for('puestos') }}">
+                            Puestos
+                        </a>
                     </li>
 
-
-                    {% if session.get('rol') != 'cliente' %}
+                    {% if rol_usuario != 'cliente' %}
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'mis_productos' }}"
-                            href="{{ url_for('mis_productos') }}">Vender</a>
+                            href="{{ url_for('mis_productos') }}">
+                            Vender
+                        </a>
                     </li>
                     {% endif %}
 
-                    {% if session.get('rol') == 'cliente' %}
+                    {% if rol_usuario == 'cliente' %}
                     <li class="nav-item">
                         <a class="nav-link {{ 'active' if request.endpoint == 'mis_pedidos' }}"
-                            href="{{ url_for('mis_pedidos') }}">Mis pedidos</a>
+                            href="{{ url_for('mis_pedidos') }}">
+                            Mis pedidos
+                        </a>
                     </li>
                     {% endif %}
-
 
                 </ul>
 
-                <!-- BOTONES Y ACCIONES -->
-                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                <!-- BOTONES Y ACCIONES DE LA TIENDA -->
+                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0 flex-wrap flex-xl-nowrap">
 
                     <!-- BUSCADOR -->
-                    <form class="buscador" id="form-buscador" action="{{ url_for('explorar') }}" method="get"
+                    <form class="buscador"
+                        id="form-buscador"
+                        action="{{ url_for('explorar') }}"
+                        method="get"
                         role="search">
-                        <input class="buscador__input" id="buscador-input" type="search" name="q"
-                            value="{{ request.args.get('q', '') }}" placeholder="Buscar fritos"
-                            aria-label="tos" autocomplete="off" maxlength="60">
-                        <button class="btn-icono buscador__boton" id="buscador-boton" type="submit"
-                            aria-label="Buscar fritos" aria-expanded="false">
+
+                        <input class="buscador__input"
+                            id="buscador-input"
+                            type="search"
+                            name="q"
+                            value="{{ request.args.get('q', '') }}"
+                            placeholder="Buscar fritos…"
+                            aria-label="Buscar fritos"
+                            autocomplete="off"
+                            maxlength="60">
+
+                        <button class="btn-icono buscador__boton"
+                            id="buscador-boton"
+                            type="submit"
+                            aria-label="Buscar fritos"
+                            aria-expanded="false">
+
                             <i class="bi bi-search" aria-hidden="true"></i>
                         </button>
                     </form>
 
                     <!-- MAPA DE PUESTOS -->
-                    <a class="btn-icono" href="{{ url_for('mapa') }}" aria-label="Mapa de puestos"
+                    <a class="btn-icono"
+                        href="{{ url_for('mapa') }}"
+                        aria-label="Mapa de puestos"
                         title="Mapa de puestos">
+
                         <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
                     </a>
 
                     <!-- CARRITO DE COMPRAS -->
-                    <a class="btn-icono position-relative" href="{{ url_for('carrito') }}" id="btn-carrito"
+                    <a class="btn-icono position-relative"
+                        href="{{ url_for('carrito') }}"
+                        id="btn-carrito"
                         aria-label="Ver carrito de compras">
+
                         <i class="bi bi-cart3" aria-hidden="true"></i>
                         <span id="cart-count" class="cart-count" hidden>0</span>
                     </a>
 
-                    <!-- INICIAR SESIÓN / SALIR -->
-                    {% if session.get('rol') %}
+                    <!-- SESIÓN Y VINCULACIÓN -->
+                    {% if rol_usuario %}
 
-                    <span class="saludo-usuario text-nowrap">
-                        Hola, {{ session.get('nombre', 'Usuario') }} 
+                    <span class="text-nowrap text-truncate d-none d-xl-inline"
+                        style="max-width: 135px;"
+                        title="{{ session.get('nombre', 'Usuario') }}">
+                        Hola, {{ session.get('nombre', 'Usuario') }}
                     </span>
+
+                    {% if puede_vincular_proveedores %}
+                    <div class="dropdown">
+
+                        <button class="btn btn-contorno-claro btn-sm rounded-pill dropdown-toggle text-nowrap"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            <i class="bi bi-link-45deg me-1" aria-hidden="true"></i>
+                            Vincular cuenta
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end">
+
+                            <li>
+                                <button
+                                    type="button"
+                                    class="dropdown-item"
+                                    id="btn-vincular-google"
+                                    data-link-url="{{ url_for('vincular_google') }}"
+                                    data-csrf="{{ csrf_token() }}">
+
+                                    <i class="bi bi-google me-2" aria-hidden="true"></i>
+                                    Vincular Google
+                                </button>
+                            </li>
+
+                            <li>
+                                <button
+                                    type="button"
+                                    class="dropdown-item"
+                                    id="btn-vincular-apple"
+                                    data-link-url="{{ url_for('vincular_apple') }}"
+                                    data-csrf="{{ csrf_token() }}">
+
+                                    <i class="bi bi-apple me-2" aria-hidden="true"></i>
+                                    Vincular Apple
+                                </button>
+                            </li>
+
+                        </ul>
+                    </div>
+                    {% endif %}
 
                     <form method="post" action="{{ url_for('salir') }}" class="m-0">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                         <button class="btn btn-contorno-claro btn-sm rounded-pill text-nowrap"
-                            type="submit">Salir</button>
+                            type="submit">
+                            Salir
+                        </button>
                     </form>
 
                     {% else %}
+
                     <a class="btn btn-fritos btn-sm rounded-pill px-3 text-nowrap"
                         href="{{ url_for('iniciar_sesion') }}">
-                        Iniciar sesion
+                        Iniciar sesión
                     </a>
+
                     {% endif %}
-                    <!-- SELECTOR DE MODO DÃA Y NOCHE -->
-                    <div class="selector-tema">
+
+                    <!-- SELECTOR DE MODO DÍA Y NOCHE -->
+                    <div class="selector-tema flex-shrink-0">
 
                         <span class="selector-tema__texto selector-tema__texto--claro">
                             MODO<br>CLARO
                         </span>
 
-                        <button type="button" class="selector-tema__boton" id="botonTema"
-                            aria-label="Activar modo noche" aria-pressed="false" title="Cambiar tema">
+                        <button type="button"
+                            class="selector-tema__boton"
+                            id="botonTema"
+                            aria-label="Activar modo noche"
+                            aria-pressed="false"
+                            title="Cambiar tema">
 
                             <span class="selector-tema__circulo"></span>
-
                         </button>
 
                         <span class="selector-tema__texto selector-tema__texto--oscuro">
@@ -235,14 +402,11 @@
 
                     </div>
 
-                </div> <!-- cierra los botones y acciones -->
+                </div>
 
-                {% endif %} <!-- cierra el if es_admin / es_vendedor / tienda -->
+                {% endif %}
 
-            </div> <!-- cierra el collapse -->
-
-        </div> <!-- cierra el container -->
-
+            </div>
+        </div>
     </nav>
-
 </header>

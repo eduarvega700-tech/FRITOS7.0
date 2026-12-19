@@ -1,4 +1,8 @@
+
 __pycache__/
 venv/
 *.py[cod]
 .env
+
+# Credenciales privadas de Firebase
+instance/firebase-service-account.json

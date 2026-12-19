@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Iniciar sesión · FRITOS TECH{% endblock %}
@@ -66,74 +67,276 @@
 
                         <!-- Mensajes de Flask -->
                         {% with mensajes = get_flashed_messages(with_categories=true) %}
-                        {% for categoria, texto in mensajes %}
-                        <div class="alert alert-{{ categoria }} py-2 small" role="alert">
-                            {{ texto }}
-                        </div>
-                        {% endfor %}
+                            {% for categoria, texto in mensajes %}
+                                <div
+                                    class="alert alert-{{ categoria }} py-2 small"
+                                    role="alert"
+                                >
+                                    {{ texto }}
+                                </div>
+                            {% endfor %}
                         {% endwith %}
 
-                        <form method="post" action="{{ url_for('acceso_rol', rol=rol.slug) }}">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <!-- Inicio de sesión tradicional -->
+                        <form
+                            method="post"
+                            action="{{ url_for('acceso_rol', rol=rol.slug) }}"
+                        >
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}"
+                            >
 
-                            <label class="campo-etiqueta" for="correo-login">
+                            <label
+                                class="campo-etiqueta"
+                                for="correo-login"
+                            >
                                 Correo electrónico
                             </label>
 
                             <div class="campo">
-                                <i class="bi bi-envelope" aria-hidden="true"></i>
+                                <i
+                                    class="bi bi-envelope"
+                                    aria-hidden="true"
+                                ></i>
 
-                                <input class="form-control" id="correo-login" name="correo" type="email"
-                                    placeholder="ejemplo@correo.com" autocomplete="email" required>
+                                <input
+                                    class="form-control"
+                                    id="correo-login"
+                                    name="correo"
+                                    type="email"
+                                    placeholder="ejemplo@correo.com"
+                                    autocomplete="email"
+                                    required
+                                >
                             </div>
 
-                            <label class="campo-etiqueta" for="clave-login">
+                            <label
+                                class="campo-etiqueta"
+                                for="clave-login"
+                            >
                                 Contraseña
                             </label>
 
                             <div class="campo">
-                                <i class="bi bi-lock" aria-hidden="true"></i>
+                                <i
+                                    class="bi bi-lock"
+                                    aria-hidden="true"
+                                ></i>
 
-                                <input class="form-control" id="clave-login" name="clave" type="password"
-                                    placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
+                                <input
+                                    class="form-control"
+                                    id="clave-login"
+                                    name="clave"
+                                    type="password"
+                                    placeholder="Ingresa tu contraseña"
+                                    autocomplete="current-password"
+                                    required
+                                >
 
-                                <button class="campo__ver" type="button" data-ver-clave="clave-login"
-                                    aria-label="Mostrar contraseña" aria-pressed="false">
-                                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                                <button
+                                    class="campo__ver"
+                                    type="button"
+                                    data-ver-clave="clave-login"
+                                    aria-label="Mostrar contraseña"
+                                    aria-pressed="false"
+                                >
+                                    <i
+                                        class="bi bi-eye-slash"
+                                        aria-hidden="true"
+                                    ></i>
                                 </button>
                             </div>
 
-                            <a class="enlace-naranja" href="{{ url_for('recuperar_contrasena') }}">
-                                ¿Olvidaste tu contraseña?
-                            </a>
+                            <!-- Recuperar contraseña -->
+                            <div class="text-end my-3 small">
+                                <a
+                                    class="enlace-naranja"
+                                    href="{{ url_for('recuperar_contrasena') }}"
+                                >
+                                    ¿Olvidaste tu contraseña?
+                                </a>
+                            </div>
 
-                            <!-- Botón 1: iniciar sesión -->
-                            <button class="btn btn-fritos btn-lg rounded-pill w-100" type="submit">
+                            <!-- Botón de inicio de sesión -->
+                            <button
+                                class="btn btn-fritos btn-lg rounded-pill w-100"
+                                type="submit"
+                            >
                                 Iniciar sesión
-                                <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                <i
+                                    class="bi bi-arrow-right ms-1"
+                                    aria-hidden="true"
+                                ></i>
                             </button>
                         </form>
 
                         {% if rol.slug != 'administrador' %}
-                        <div class="separador">
-                            <span>¿Aún no tienes cuenta?</span>
-                        </div>
 
-                        <!-- El administrador se crea desde la herramienta local crear_admin.py. -->
-                        <a class="btn btn-contorno-naranja btn-lg rounded-pill w-100"
-                            href="{{ url_for('registro_rol', rol=rol.slug) }}">
-                            Registrarme
-                            <i class="bi bi-person-plus ms-1" aria-hidden="true"></i>
-                        </a>
+                            <!-- Autenticación mediante Firebase -->
+                            <div
+                                id="firebase-auth"
+                                data-rol="{{ rol.slug }}"
+                                data-url="{{ url_for('autenticar_firebase', rol=rol.slug) }}"
+                                data-csrf="{{ csrf_token() }}"
+                            >
+
+                                <div class="separador">
+                                    <span>O continúa con</span>
+                                </div>
+
+                                <div class="d-grid gap-2">
+
+                                    <!-- Google -->
+                                    <button
+                                        type="button"
+                                        id="btn-google"
+                                        class="btn btn-outline-dark btn-lg rounded-pill"
+                                    >
+                                        <i class="bi bi-google me-2"></i>
+                                        Continuar con Google
+                                    </button>
+
+                                    <!-- Apple -->
+                                    <button
+                                        type="button"
+                                        id="btn-apple"
+                                        class="btn btn-dark btn-lg rounded-pill"
+                                    >
+                                        <i class="bi bi-apple me-2"></i>
+                                        Continuar con Apple
+                                    </button>
+
+                                </div>
+
+                                <div class="separador">
+                                    <span>O con tu celular</span>
+                                </div>
+
+                                <!-- Número de teléfono -->
+                                <label
+                                    class="campo-etiqueta"
+                                    for="telefono-firebase"
+                                >
+                                    Número de celular
+                                </label>
+
+                                <div class="campo">
+                                    <i
+                                        class="bi bi-phone"
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    <input
+                                        class="form-control"
+                                        id="telefono-firebase"
+                                        type="tel"
+                                        placeholder="+573001234567"
+                                        autocomplete="tel"
+                                    >
+                                </div>
+
+                                <button
+                                    type="button"
+                                    id="btn-enviar-sms"
+                                    class="btn btn-contorno-naranja rounded-pill w-100 mt-3"
+                                >
+                                    Enviar código SMS
+                                </button>
+
+                                <!-- Contenedor de reCAPTCHA -->
+                                <div
+                                    id="recaptcha-container"
+                                    class="mt-3"
+                                ></div>
+
+                                <!-- Verificación del código -->
+                                <div
+                                    id="verificacion-sms"
+                                    class="mt-3"
+                                    hidden
+                                >
+                                    <label
+                                        class="campo-etiqueta"
+                                        for="codigo-sms"
+                                    >
+                                        Código de verificación
+                                    </label>
+
+                                    <div class="campo">
+                                        <i
+                                            class="bi bi-shield-lock"
+                                            aria-hidden="true"
+                                        ></i>
+
+                                        <input
+                                            class="form-control"
+                                            id="codigo-sms"
+                                            type="text"
+                                            inputmode="numeric"
+                                            placeholder="Ingresa el código recibido"
+                                            autocomplete="one-time-code"
+                                        >
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        id="btn-verificar-sms"
+                                        class="btn btn-fritos rounded-pill w-100 mt-3"
+                                    >
+                                        Verificar código
+                                    </button>
+                                </div>
+
+                                <!-- Mensajes de autenticación -->
+                                <div
+                                    id="firebase-mensaje"
+                                    class="small mt-3"
+                                    role="status"
+                                    aria-live="polite"
+                                    hidden
+                                ></div>
+
+                            </div>
+
+                        {% endif %}
+
+                        <!-- Registro público -->
+                        {% if rol.slug != 'administrador' %}
+
+                            <div class="separador">
+                                <span>¿Aún no tienes cuenta?</span>
+                            </div>
+
+                            <a
+                                class="btn btn-contorno-naranja btn-lg rounded-pill w-100"
+                                href="{{ url_for('registro_rol', rol=rol.slug) }}"
+                            >
+                                Registrarme
+                                <i
+                                    class="bi bi-person-plus ms-1"
+                                    aria-hidden="true"
+                                ></i>
+                            </a>
+
                         {% else %}
-                        <p class="small text-secondary text-center mt-3 mb-0">
-                            El acceso administrativo se habilita por el responsable del sistema.
-                        </p>
+
+                            <p class="small text-secondary text-center mt-3 mb-0">
+                                El acceso administrativo se habilita por el responsable del sistema.
+                            </p>
+
                         {% endif %}
 
                         <div class="text-center mt-4">
-                            <a class="enlace-naranja" href="{{ url_for('iniciar_sesion') }}">
-                                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                            <a
+                                class="enlace-naranja"
+                                href="{{ url_for('iniciar_sesion') }}"
+                            >
+                                <i
+                                    class="bi bi-arrow-left"
+                                    aria-hidden="true"
+                                ></i>
                                 Cambiar de rol
                             </a>
                         </div>
