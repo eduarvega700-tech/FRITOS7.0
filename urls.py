@@ -3,7 +3,7 @@
 
 El nombre del endpoint es el nombre de la función de la vista.
 """
-from views import admin, auth, carrito, tienda, vendedor
+from views import admin, auth, carrito, pago, tienda, vendedor
 
 GET = ["GET"]
 POST = ["POST"]
@@ -42,8 +42,14 @@ RUTAS = [
     # Carrito y pedidos
     ("/carrito", carrito.carrito, GET),
     ("/api/carrito", carrito.api_carrito, POST),
-    ("/pedido", carrito.pedido_nuevo, POST),
     ("/mis-pedidos", carrito.mis_pedidos, GET),
+
+    # Pasarela de pago propia (simulada)
+    ("/pago/iniciar", pago.pago_iniciar, POST),
+    ("/pago/pasarela", pago.pago_pasarela, GET),
+    ("/pago/pagar", pago.pago_confirmar, POST),
+    ("/pago/exito", pago.pago_exito, GET),
+    ("/pago/cancelar", pago.pago_cancelar, POST),
 
     # Administrador
     ("/admin", admin.admin_dashboard, GET),
@@ -56,6 +62,10 @@ RUTAS = [
     ("/admin/categorias/<int:categoria_id>/eliminar", admin.admin_categoria_eliminar, POST),
     ("/admin/pedidos", admin.admin_pedidos, GET),
     ("/admin/pedidos/<int:pedido_id>/estado", admin.admin_pedido_estado, POST),
+
+    # Recuperar contraseña
+    ("/recuperar-contrasena", auth.recuperar_contrasena, GET_POST),
+    ("/restablecer-contrasena/<token>", auth.restablecer_contrasena, GET_POST),
 
     # Páginas pendientes (siempre la última: atrapa /<pagina>)
     ("/<pagina>", tienda.proximamente, GET),

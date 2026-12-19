@@ -42,47 +42,6 @@ def api_carrito():
 
 
 @cliente_requerido
-def pedido_nuevo():
-    items = leer_items(request.form.get("items", ""))
-    tipo = request.form.get("tipo_entrega", "")
-    direccion = request.form.get("direccion", "").strip()
-    notas = request.form.get("notas", "").strip()
-
-    if not items:
-        flash("Tu carrito está vacío.", "warning")
-        return redirect(url_for("carrito"))
-    if tipo not in pedido_model.TIPOS_ENTREGA:
-        flash("Elige si quieres recoger o recibir a domicilio.", "danger")
-        return redirect(url_for("carrito"))
-    if tipo == "domicilio" and len(direccion) < 6:
-        flash("Escribe la dirección de entrega.", "danger")
-        return redirect(url_for("carrito"))
-    if len(direccion) > 200 or len(notas) > 255:
-        flash("La dirección o las notas son demasiado largas.", "danger")
-        return redirect(url_for("carrito"))
-
-    try:
-        filas = catalogo.productos_por_ids(list(items))
-        if len(filas) != len(items):
-            flash("Algún producto ya no está disponible. Revisa tu carrito.", "warning")
-            return redirect(url_for("carrito"))
-        pedido_id = pedido_model.crear(
-            session["usuario_id"], tipo, direccion, notas, items
-        )
-    except ValueError as error:
-        flash(str(error), "warning")
-        return redirect(url_for("carrito"))
-    except pymysql.MySQLError as error:
-        current_app.logger.error("Error de MySQL: %s", error)
-        flash("No pudimos registrar tu pedido. Inténtalo de nuevo.", "danger")
-        return redirect(url_for("carrito"))
-
-    flash(f"¡Pedido #{pedido_id} recibido! Te avisaremos cuando avance.", "success")
-    # vaciar=1 le dice a main.js que limpie el carrito del navegador.
-    return redirect(url_for("mis_pedidos", vaciar=1))
-
-
-@cliente_requerido
 def mis_pedidos():
     pedidos, items = [], {}
     try:

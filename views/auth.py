@@ -1,7 +1,9 @@
-
+﻿
 """Vistas de autenticación: roles, inicio de sesión, registro y salida."""
 
+import hashlib
 import re
+import secrets
 
 import pymysql
 from firebase_admin.exceptions import FirebaseError
@@ -18,6 +20,7 @@ from flask import (
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from correo import enviar_correo_recuperacion
 from models import usuario
 from models.roles import ROLES_REGISTRO, buscar_rol, buscar_rol_acceso
 from services.firebase_service import verificar_token_firebase
@@ -38,6 +41,19 @@ def destino_por_rol(rol):
         return url_for("panel_vendedor")
 
     return url_for("explorar")
+
+
+def clave_segura(clave):
+    """Comprueba los requisitos mínimos de seguridad."""
+
+    tiene_longitud = len(clave) >= 8
+    tiene_numero = any(caracter.isdigit() for caracter in clave)
+    tiene_simbolo = any(
+        not caracter.isalnum() and not caracter.isspace()
+        for caracter in clave
+    )
+
+    return tiene_longitud and tiene_numero and tiene_simbolo
 
 
 def iniciar_sesion():
@@ -685,6 +701,127 @@ def vincular_apple():
         }), 500
 
 
+def recuperar_contrasena():
+    """Solicita un enlace para recuperar la contraseña."""
+
+    if request.method == "POST":
+        correo = request.form.get("correo", "").strip().lower()
+
+        if not correo or not PATRON_CORREO.fullmatch(correo):
+            flash("Escribe un correo electrónico válido.", "danger")
+            return redirect(url_for("recuperar_contrasena"))
+
+        try:
+            cuenta = usuario.buscar_correo_recuperacion(correo)
+
+            if cuenta:
+                token = secrets.token_urlsafe(32)
+                token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+                usuario.crear_token_recuperacion(correo, token_hash)
+
+                enlace = url_for(
+                    "restablecer_contrasena",
+                    token=token,
+                    _external=True,
+                )
+
+                enviar_correo_recuperacion(correo, enlace)
+
+        except Exception:
+            current_app.logger.exception(
+                "Error al solicitar recuperación de contraseña."
+            )
+
+        # Mensaje genérico para no revelar si el correo está registrado.
+        flash(
+            "Si el correo está registrado, recibirás instrucciones "
+            "para recuperar tu contraseña.",
+            "info",
+        )
+
+        return redirect(url_for("recuperar_contrasena"))
+
+    return render_template("recuperar_contrasena.html")
+
+
+def restablecer_contrasena(token):
+    """Valida el token y permite establecer una nueva contraseña."""
+
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+    try:
+        registro_token = usuario.buscar_token_recuperacion(token_hash)
+
+    except pymysql.MySQLError:
+        current_app.logger.exception(
+            "Error al validar token de recuperación."
+        )
+
+        flash(
+            "No pudimos validar el enlace. Inténtalo nuevamente.",
+            "danger",
+        )
+        return redirect(url_for("iniciar_sesion"))
+
+    if registro_token is None:
+        flash(
+            "El enlace no es válido, ya fue utilizado o ha expirado.",
+            "danger",
+        )
+        return redirect(url_for("recuperar_contrasena"))
+
+    if request.method == "POST":
+        clave = request.form.get("clave", "")
+        confirmar_clave = request.form.get("confirmar_clave", "")
+
+        if not clave_segura(clave):
+            flash(
+                "La contraseña debe tener mínimo 8 caracteres, "
+                "al menos un número y un símbolo.",
+                "danger",
+            )
+
+        elif clave != confirmar_clave:
+            flash("Las contraseñas no coinciden.", "danger")
+
+        else:
+            nueva_clave_hash = generate_password_hash(clave)
+
+            try:
+                actualizado = usuario.cambiar_clave_recuperacion(
+                    registro_token["id"],
+                    registro_token["correo"],
+                    nueva_clave_hash,
+                )
+
+                if actualizado:
+                    flash(
+                        "¡Contraseña actualizada! Ya puedes iniciar sesión.",
+                        "success",
+                    )
+                    return redirect(url_for("iniciar_sesion"))
+
+                flash(
+                    "El enlace ya no es válido o ha expirado.",
+                    "danger",
+                )
+                return redirect(url_for("recuperar_contrasena"))
+
+            except pymysql.MySQLError:
+                current_app.logger.exception(
+                    "Error al cambiar contraseña."
+                )
+
+                flash(
+                    "No pudimos actualizar tu contraseña. "
+                    "Inténtalo nuevamente.",
+                    "danger",
+                )
+
+    return render_template("nueva_contrasena.html")
+
+
 def salir():
     """Cierra la sesión del usuario."""
 
@@ -740,9 +877,10 @@ def registro_rol(rol):
                 "danger",
             )
 
-        elif len(clave) < 8:
+        elif not clave_segura(clave):
             flash(
-                "La contraseña debe tener al menos 8 caracteres.",
+                "La contraseña debe tener mínimo 8 caracteres, "
+                "al menos un número y un símbolo.",
                 "danger",
             )
 

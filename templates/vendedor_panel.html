@@ -76,6 +76,32 @@
             <span class="pv-resumen__item">Promedio por pedido <strong>{{ resumen.promedio|cop }}</strong></span>
         </div>
 
+        <section class="pv-accesos" aria-label="Accesos rápidos">
+            <a class="pv-acceso" href="{{ url_for('producto_nuevo') }}">
+                <span class="pv-acceso__icono"><i class="bi bi-plus-lg" aria-hidden="true"></i></span>
+                <span><strong>Nuevo producto</strong><small>Publica un frito en tu tienda</small></span>
+                <i class="bi bi-arrow-up-right pv-acceso__flecha" aria-hidden="true"></i>
+            </a>
+            <a class="pv-acceso" href="{{ url_for('mis_productos') }}">
+                <span class="pv-acceso__icono"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+                <span><strong>Gestionar catálogo</strong><small>Precios, existencias y visibilidad</small></span>
+                <i class="bi bi-arrow-up-right pv-acceso__flecha" aria-hidden="true"></i>
+            </a>
+            <a class="pv-acceso" href="{{ url_for('mis_ventas') }}">
+                <span class="pv-acceso__icono"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+                <span><strong>Revisar pedidos</strong><small>Consulta el estado de tus ventas</small></span>
+                <i class="bi bi-arrow-up-right pv-acceso__flecha" aria-hidden="true"></i>
+            </a>
+        </section>
+
+        <div class="pv-seccion-titulo">
+            <div>
+                <p class="pv-eyebrow">Actividad de tu negocio</p>
+                <h2>Resumen general</h2>
+            </div>
+            <span class="pv-actualizado"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Datos actuales</span>
+        </div>
+
         <div class="row g-4">
 
             <!-- PEDIDOS RECIENTES -->

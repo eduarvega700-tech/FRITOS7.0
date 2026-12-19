@@ -11,8 +11,8 @@
                 <p class="pv-eyebrow">Panel del vendedor</p>
                 <h1 class="pv-titulo">Mis productos</h1>
                 <p class="pv-sub">
-                    Edita, oculta, marca como agotado o elimina tus fritos.
-                    Los clientes ven los que están <strong>visibles</strong>.
+                    Administra precios, inventario y publicación de tus fritos desde un solo lugar.
+                    Los cambios se reflejan en tu catálogo de FRITOS TECH.
                 </p>
             </div>
 
@@ -99,6 +99,15 @@
                                        href="{{ url_for('producto_editar', producto_id=p.id) }}">
                                         <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
                                     </a>
+
+                                    <form method="post" action="{{ url_for('producto_disponible', producto_id=p.id) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="pv-icono" type="submit"
+                                                title="{{ 'Marcar como agotado' if p.disponible else 'Marcar como disponible' }}"
+                                                aria-label="{{ 'Marcar como agotado' if p.disponible else 'Marcar como disponible' }} {{ p.nombre }}">
+                                            <i class="bi {{ 'bi-slash-circle' if p.disponible else 'bi-check-circle' }}" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
 
                                     <form method="post" action="{{ url_for('producto_estado', producto_id=p.id) }}">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

@@ -64,6 +64,13 @@
                     <h2 class="pv-panel__titulo">Pedidos</h2>
                     <span class="pv-contador">{{ pedidos|length }} pedidos</span>
                 </div>
+                {% if pedidos %}
+                <label class="pv-buscar">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input id="pv-buscar-ventas" type="search" placeholder="Buscar pedido o cliente"
+                           aria-label="Buscar pedido o cliente" autocomplete="off">
+                </label>
+                {% endif %}
             </div>
 
             <div class="pv-tabla-caja">
@@ -81,7 +88,7 @@
 
                     <tbody>
                         {% for p in pedidos %}
-                        <tr>
+                        <tr data-busqueda="{{ p.id }} {{ p.cliente }} {{ p.estado }} {{ p.tipo_entrega }}">
                             <td class="pv-principal" data-label="Pedido">
                                 <span>
                                     <span class="pv-fuerte">#{{ p.id }}</span><br>
@@ -138,4 +145,20 @@
         </section>
     </div>
 </section>
+<script>
+(function () {
+    var input = document.getElementById('pv-buscar-ventas');
+    if (!input) return;
+    var filas = document.querySelectorAll('.pv-tabla tbody tr[data-busqueda]');
+    function normalizar(valor) {
+        return (valor || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+    }
+    input.addEventListener('input', function () {
+        var termino = normalizar(input.value.trim());
+        filas.forEach(function (fila) {
+            fila.hidden = normalizar(fila.dataset.busqueda).indexOf(termino) === -1;
+        });
+    });
+})();
+</script>
 {% endblock %}
