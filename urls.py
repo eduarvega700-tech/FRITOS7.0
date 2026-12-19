@@ -1,7 +1,7 @@
+
 """Mapa de URLs -> vistas (el equivalente al urls.py de Django).
 
-El nombre del endpoint es el nombre de la función de la vista, así que
-todos los url_for('...') de tus templates siguen funcionando igual.
+El nombre del endpoint es el nombre de la función de la vista.
 """
 from views import admin, auth, carrito, tienda, vendedor
 
@@ -17,12 +17,17 @@ RUTAS = [
     ("/puestos/<int:puesto_id>", tienda.puesto_detalle, GET),
     ("/mapa", tienda.mapa, GET),
 
-    # Autenticación
+    # Autenticación tradicional
     ("/iniciar-sesion", auth.iniciar_sesion, GET),
     ("/acceso/<rol>", auth.acceso_rol, GET_POST),
     ("/salir", auth.salir, POST),
     ("/registro", auth.registro, GET),
     ("/registro/<rol>", auth.registro_rol, GET_POST),
+
+    # Autenticación con Firebase
+    ("/auth/firebase/<rol>", auth.autenticar_firebase, POST),
+    ("/auth/vincular-google", auth.vincular_google, POST),
+    ("/auth/vincular-apple", auth.vincular_apple, POST),
 
     # Vendedor
     ("/vendedor", vendedor.panel_vendedor, GET),

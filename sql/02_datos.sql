@@ -20,24 +20,49 @@ SET SQL_SAFE_UPDATES = 0;
 -- Son "cuentas sin acceso": su clave_hash no es válida, así que nadie
 -- puede iniciar sesión con ellas. Sirven para que los productos tengan dueño.
 -- ------------------------------------------------------------
+-- ------------------------------------------------------------
+-- 1. VENDEDORES DE EJEMPLO
+-- Son cuentas de demostración sin contraseña.
+-- No pueden iniciar sesión mediante el acceso tradicional.
+-- ------------------------------------------------------------
 INSERT IGNORE INTO usuario (nombre, correo, clave_hash, rol) VALUES
-  ('La Delicia de la Abuela', 'delicia@fritostech.local',    'SIN-ACCESO', 'vendedor'),
-  ('Sabor Caribe',            'saborcaribe@fritostech.local', 'SIN-ACCESO', 'vendedor'),
-  ('El Sabor del Caribe',     'elsabor@fritostech.local',     'SIN-ACCESO', 'vendedor'),
-  ('La Esquina del Sabor',    'esquina@fritostech.local',     'SIN-ACCESO', 'vendedor'),
-  ('Doña Rosa Fritos',        'donarosa@fritostech.local',    'SIN-ACCESO', 'vendedor'),
-  ('El Rincón Cartagenero',   'rincon@fritostech.local',      'SIN-ACCESO', 'vendedor'),
-  ('La Matrona',              'matrona@fritostech.local',     'SIN-ACCESO', 'vendedor'),
-  ('Fritos Don Luis',         'donluis@fritostech.local',     'SIN-ACCESO', 'vendedor'),
-  ('Sazón Andino',            'sazonandino@fritostech.local', 'SIN-ACCESO', 'vendedor'),
-  ('Mar y Sabor',             'marysabor@fritostech.local',   'SIN-ACCESO', 'vendedor');
+  ('La Delicia de la Abuela', 'delicia@fritostech.local', NULL, 'vendedor'),
+  ('Sabor Caribe',            'saborcaribe@fritostech.local', NULL, 'vendedor'),
+  ('El Sabor del Caribe',     'elsabor@fritostech.local', NULL, 'vendedor'),
+  ('La Esquina del Sabor',    'esquina@fritostech.local', NULL, 'vendedor'),
+  ('Doña Rosa Fritos',        'donarosa@fritostech.local', NULL, 'vendedor'),
+  ('El Rincón Cartagenero',   'rincon@fritostech.local', NULL, 'vendedor'),
+  ('La Matrona',              'matrona@fritostech.local', NULL, 'vendedor'),
+  ('Fritos Don Luis',         'donluis@fritostech.local', NULL, 'vendedor'),
+  ('Sazón Andino',            'sazonandino@fritostech.local', NULL, 'vendedor'),
+  ('Mar y Sabor',             'marysabor@fritostech.local', NULL, 'vendedor');
 
+-- Corregir también las cuentas de ejemplo que ya existían
+-- de ejecuciones anteriores de este archivo.
+UPDATE usuario
+SET clave_hash = NULL
+WHERE correo IN (
+  'delicia@fritostech.local',
+  'saborcaribe@fritostech.local',
+  'elsabor@fritostech.local',
+  'esquina@fritostech.local',
+  'donarosa@fritostech.local',
+  'rincon@fritostech.local',
+  'matrona@fritostech.local',
+  'donluis@fritostech.local',
+  'sazonandino@fritostech.local',
+  'marysabor@fritostech.local'
+)
+AND rol = 'vendedor';
 
 -- ------------------------------------------------------------
 -- 2. UN PUESTO POR CADA VENDEDOR
 -- ------------------------------------------------------------
 INSERT IGNORE INTO puesto (vendedor_id, nombre)
-SELECT id, nombre FROM usuario WHERE rol = 'vendedor';
+SELECT id, nombre
+FROM usuario
+WHERE rol = 'vendedor'
+  AND correo LIKE '%@fritostech.local';
 
 
 -- ------------------------------------------------------------
